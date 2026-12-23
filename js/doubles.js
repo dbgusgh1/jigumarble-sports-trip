@@ -75,7 +75,7 @@ export function doubles(code, pl, ui) {
     if (g.s === 'dead' && !g.tut && g.c < 1.5) q = g.w === p.t ? { y: .92, sp: [-.1], nk: [-.15], shR: [-2.6, 0, -.15], elR: [-.5], shL: [-.5, 0, .3], elL: [-1.9] } : { y: .9, sp: [.25], nk: [.4], shR: [.1, 0, -.12], elR: [-.2], shL: [.1, 0, .12], elL: [-.2] };
     if (p.sw > 0) { const u = p.sT + .28 - p.sw, W0 = { ...q, hip: [0, -.6], sp: [.2, -.65], nk: [-.1, .9], shR: [.45, 0, -.95], elR: [-.65], shL: [-1, 0, .3], elL: [-.8] }, W1 = { ...q, hip: [0, .3], sp: [.25, .35], nk: [-.1, -.3], shR: [-1.05, 0, -.1], elR: [-.4], shL: [-.2, 0, .8], elL: [-1.2] }, W2 = { ...q, hip: [0, .55], sp: [.2, .75], nk: [-.1, -.7], shR: [-1.75, .3, .75], elR: [-1.3], shL: [.2, 0, .7], elL: [-1] }; q = clip([[-.05, q], [p.sT * .45, W0], [p.sT, W1], [p.sT + .12, W2], [p.sT + .28, rd]], u) }
     pose(p.h, q, 1 - Math.exp(-dt * (p.sw > 0 ? 45 : 16))); p.h.position.set(p.x, Y, p.z); p.h.rotation.y = p.s > 0 ? PI : 0; plant(p.h, Y, 1); if (p.hit) { const wv = sm(.14, 0, p.hit.t), s = V().setFromMatrixPosition(p.h.J.shR.matrixWorld), d = p.hit.at.clone().sub(s), L = d.length(); d.normalize(); reach(p.h, 'sh', 'R', s.clone().addScaledVector(d, Math.min(.52, Math.max(.2, L - p.rl))), V(p.x + p.s, Y + .3, p.z + p.s), wv) }
-    if (p.tag) { p.tag.position.set(p.x, Y + 2.12 + (p === g.me ? Math.abs(Math.sin(g.clk * 5)) * .08 : 0), p.z); p.tag.scale.setScalar(p === g.me ? .34 : .22); p.tag.material.opacity = p === g.me ? 1 : .7 }
+    if (p.tag) { p.tag.position.set(p.x, Y + 1.95 + (p === g.me ? Math.abs(Math.sin(g.clk * 5)) * .08 : 0), p.z); p.tag.scale.setScalar(p === g.me ? .34 : .22); p.tag.material.opacity = p === g.me ? 1 : .7 }
   };
   A[0].x = -.7; A[1].x = .7; newSet(); // 연습은 일부러 반대로 서서 시작합니다
   return {
