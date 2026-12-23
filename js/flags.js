@@ -33,10 +33,11 @@ export const fakes = c => FAKE[c]().map(url);
 export const ratio = c => P[c].v[2] / P[c].v[3];
 export const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u });
 
-/* ── 그리기 ── keep: 미리 그려 주는 부분(비율), bg: 종이 색, pal: 물감 */
+/* ── 그리기 ── keep: 미리 그려 주는 부분(비율), bg: 종이 색, pal: 물감
+   line: 있으면 네모와 붓 대신 직선 도구만 쓴다. w 굵기, gap 하얀 선 굵기(높이 비율), snap 이 각도에 가까우면 딱 맞춘다(도) */
 const W = '#ffffff';
 export const DRAW = {
-  kr: { keep: [['c', .5, .5, .1701]], pal: ['#cd2e3a', '#0047a0', '#000000'], say: '네 귀퉁이의 괘를 그려요. 줄이 끊어진 곳까지 기억하나요?' },
+  kr: { keep: [['c', .5, .5, .1701]], pal: ['#cd2e3a', '#0047a0', '#000000'], line: { w: 2 / 48, gap: 1 / 48, snap: [56.31, -56.31] }, say: '손가락을 대고 끌면 곧은 선이 그어져요. 네 귀퉁이의 괘를 그려요. 끊어진 곳은 짧게 두 번 긋거나 하얀 선으로 끊어요.' },
   cn: { pal: ['#de2910', '#ffde00', '#0047a0'], say: '바탕을 칠하고 별 다섯 개를 그려요.' },
   my: { keep: [['r', 0, 0, .5, .5714]], pal: ['#cc0001', '#010066', '#ffcc00'], say: '줄무늬를 그려요. 무슨 색부터 시작했나요?' },
   id: { pal: ['#ce1126', '#0047a0', '#ffde00'], say: '두 색의 순서를 떠올려 보세요.' },
@@ -56,7 +57,8 @@ export function stencil(ctx, c, img, w, h) { for (const k of DRAW[c].keep || [])
 const GW = 120, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 export function grade(c, img, canvas) {
   const GH = Math.round(GW / ratio(c)), d = DRAW[c], pal = [W, ...d.pal].map(rgb), n = GW * GH;
-  const cls = src => { const k = document.createElement('canvas'); k.width = GW; k.height = GH; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, GW, GH); const a = x.getImageData(0, 0, GW, GH).data, o = new Uint8Array(n); for (let i = 0; i < n; i++) { let b = 1e9; pal.forEach((p, j) => { const e = (a[i * 4] - p[0]) ** 2 + (a[i * 4 + 1] - p[1]) ** 2 + (a[i * 4 + 2] - p[2]) ** 2; if (e < b) { b = e; o[i] = j } }) } return o };
+  // 두 그림을 같은 크기로 맞춘 뒤 점을 뽑아 읽는다. 부드럽게 줄이면 검은 선 가장자리의 회색이 파랑으로 읽힌다
+  const cls = src => { const big = document.createElement('canvas'); big.width = canvas.width; big.height = canvas.height; big.getContext('2d').drawImage(src, 0, 0, big.width, big.height); const k = document.createElement('canvas'); k.width = GW; k.height = GH; const x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.drawImage(big, 0, 0, GW, GH); const a = x.getImageData(0, 0, GW, GH).data, o = new Uint8Array(n); for (let i = 0; i < n; i++) { let b = 1e9; pal.forEach((p, j) => { const e = (a[i * 4] - p[0]) ** 2 + (a[i * 4 + 1] - p[1]) ** 2 + (a[i * 4 + 2] - p[2]) ** 2; if (e < b) { b = e; o[i] = j } }) } return o };
   const k = document.createElement('canvas'); k.width = GW; k.height = GH; const kx = k.getContext('2d', { willReadFrequently: true }); kx.fillStyle = '#000'; for (const s of d.keep || []) { shape(kx, s, GW, GH); kx.fill() } const mk = kx.getImageData(0, 0, GW, GH).data;
   const A = cls(img), B = cls(canvas), r = 3, bg = d.bg ? 1 + d.pal.indexOf(d.bg) : -1;
   const near = (M, j) => { const o = new Uint8Array(n); for (let y = 0; y < GH; y++)for (let x = 0; x < GW; x++)if (M[y * GW + x] === j) for (let v = -r; v <= r; v++)for (let u = -r; u <= r; u++) { const X = x + u, Y = y + v; if (X >= 0 && Y >= 0 && X < GW && Y < GH) o[Y * GW + X] = 1 } return o };
