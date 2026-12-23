@@ -239,3 +239,9 @@ h1,h2,.logo{font-family:"Black Han Sans","IBM Plex Sans KR","Malgun Gothic",sans
 .mbody{display:block;margin:4px auto 0;height:min(38vh,300px);max-width:100%}.mv{margin:4px 0 0;text-align:center;font-weight:700;font-size:22px}.ms{margin:0;text-align:center;font-size:17px}
 @media(max-height:470px){#mission{padding:10px 16px 12px}#mission h2{margin-bottom:8px}.mlist button{min-height:58px;padding:6px 10px}.mlist small{font-size:13px}.mhud{font-size:16px}.mtip{margin-top:4px;font-size:13px}#mission .row{margin-top:8px}}
 @media(max-width:560px){.mlist{grid-template-columns:1fr}.mlist button{min-height:64px}}
+
+/* ── 탁구 복식 안내 ── */
+#coach{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100% - 32px));padding:9px 18px 10px;background:#10263ae6;color:#fff;font-weight:600;font-size:18px;line-height:1.4;text-align:center;border-radius:12px;pointer-events:none;z-index:3}
+#btns .g{font-size:15px}
+@media(max-height:470px){#coach{top:56px;font-size:15px;padding:6px 14px;max-width:min(460px,calc(100% - 300px))}}
+@media(max-width:640px){#coach{top:128px;font-size:15px}}
