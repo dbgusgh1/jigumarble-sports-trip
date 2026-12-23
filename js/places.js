@@ -1,6 +1,8 @@
 // 나라별 장소. 원점(0,0)이 경기장이고, 명소는 북쪽(-z)에 있습니다.
 import { human, pose, POSE } from './body.js';
 import { T, Stage, mat, glow, G, water, ground, mountains, trees, palms, grassField, crowd, stand, rnd, setSeed, fbm, vn, sm, cl, lerp, Q } from './world.js';
+import * as Kit from './kit.js';
+export { ready } from './kit.js';
 const PI = Math.PI, M = mat;
 /* ── 지붕 ── 처마 끝이 들리는 동아시아 지붕 */
 export function hanRoof(w, d, h, lift = .9, ridge = .5) { const N = 48, D = 28, g = new T.PlaneGeometry(1, 1, N, D), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) * 2, v = p.getY(i) * 2, x = u * w / 2, z = v * d / 2, dx = w / 2 - Math.abs(x), dz = d / 2 - Math.abs(z), e = Math.min(dz / (d / 2), dx / (w / 2 * (1 - ridge))); p.setXYZ(i, x, h * Math.pow(cl(e), 1.42) + lift * Math.pow(Math.abs(u), 7) * Math.pow(Math.abs(v), 2.5) + lift * .3 * Math.abs(v) ** 6, z) } const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const s = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = s } g.computeVertexNormals(); if (g.attributes.normal.getY(200) < 0) { for (let i = 0; i < ix.length; i += 3) { const s = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = s } g.computeVertexNormals() } return g }
@@ -17,9 +19,34 @@ const city = (st, n, x0, x1, z0, z1, h0, h1, cols, lit = 0) => { for (let i = 0;
 const ESPL = 14; // 경기장 반경: 이 안에는 나무를 두지 않음
 const scatter = (n, r0, r1, s0, s1, ok = () => true) => { const l = []; for (let i = 0; i < n * 5 && l.length < n; i++) { const a = rnd() * 2 * PI, r = lerp(r0, r1, Math.sqrt(rnd())), x = Math.sin(a) * r, z = Math.cos(a) * r; if (ok(x, z)) l.push([x, z, lerp(s0, s1, rnd())]) } return l };
 
-export const PLACES = {
-  /* 경복궁 근정전 앞 */
-  kr() {
+/* ── 한국: 블렌더로 지은 근정전, 행각, 소나무와 관중 ── */
+function krHQ() {
+  setSeed(21); const st = new Stage('morning', { el: 30, az: 42, z: 0x2763b0, h: 0xc4d9ea, sc: 0xffe2b8, si: 4.3, cv: .4, sd: 5.2, fog: .0012, ex: .8, bloom: .12 }); st.scene.userData.grade = [.42, .1, .3];
+  const add = (n, m, x, y, z, ry = 0, s = 1) => { const o = new T.Mesh(Kit.geo(n), m); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); o.matrixAutoUpdate = false; o.updateMatrix(); st.scene.add(o); return o };
+  add('hall', Kit.palace(0), 0, 0, -58); const Z = [-85, -63, -41, -19, 3, 25, 47];
+  for (const [x, ry, sd] of [[-66, PI / 2, 0], [66, -PI / 2, 1]]) for (const [nm, zs] of [['corr', Z.slice(2, 5)], ['corr_lo', [...Z.slice(0, 2), ...Z.slice(5)]]]) { const o = new T.InstancedMesh(Kit.geo(nm), Kit.palace(sd), zs.length), m = new T.Matrix4().makeRotationY(ry); zs.forEach((z, i) => { m.setPosition(x, 0, z); o.setMatrixAt(i, m) }); o.frustumCulled = false; st.scene.add(o) }
+  const sl = []; for (const s of [-1, 1]) for (let i = 0; i < 9; i++)sl.push([s * 5.6, 0, -17.5 - i * 2.4, 1]); st.inst(Kit.geo('stele'), Kit.palace(0), sl);
+  const pv = new T.PlaneGeometry(136, 170); pv.rotateX(-PI / 2); { const p = pv.attributes.position, u = pv.attributes.uv; for (let i = 0; i < p.count; i++)u.setXY(i, p.getX(i) / 13, -p.getZ(i) / 13); } const fl = st.obj(pv, Kit.paving([[0, -58, 23, 18], [0, -39, 3.4, 2], [-66, -19, 4.6, 80], [66, -19, 4.6, 80], [-15.7, -1, 1.9, 7.3], [15.7, -1, 1.9, 7.3]], 54), 0, 0, -20); fl.castShadow = false;
+  ground(st, M('grass', 0x7f8f52), { size: 1200, h: (x, z) => -.3 + sm(110, 240, Math.hypot(x, z)) * (z < 60 ? 12 * fbm(x * .012, z * .012, 4) : 0) }).renderOrder = 2; fl.renderOrder = 1; // 가려지는 땅은 나중에 그려 계산을 아낍니다
+  bugak(st); const near = (x, z) => Math.abs(x) > 74 || z < -98, L = []; for (const [x, z, s] of scatter(150, 84, 185, 9, 15, (x, z) => near(x, z) && z < 70)) L.push([x, z, s, ['pine0', 'pine1', 'oak0', 'pine0', 'oak0'][Math.floor(rnd() * 5)]]);
+  L.push([-37, -17, 9.5, 'pine0'], [-45, -23, 11, 'pine1'], [39, -16, 10, 'pine1'], [47, -24, 12, 'pine0'], [-40, 12, 8, 'bloom0'], [42, 13, 9, 'bloom0'], [-49, 2, 8.5, 'bloom0'], [36, -30, 8, 'bloom0'], [-34, -31, 8.5, 'pine1'], [50, 30, 11, 'pine0'], [-50, 32, 12, 'pine1']);
+  Kit.plantTrees(st, L, (x, z) => near(x, z) ? sm(110, 240, Math.hypot(x, z)) * 12 * fbm(x * .012, z * .012, 4) - .3 : 0);
+  const D = Kit.dojang(), e = M('fine', 0x1a1d22, { r: .8 }); st.add(e, 'box', 0, .055, 0, 12.1, .11, 12.1); const t = st.obj(new T.PlaneGeometry(12, 12).rotateX(-PI / 2), D, 0, .122, 0); t.castShadow = false;
+  const wood = M('fine', 0x6a4632, { r: .7 }), rail = M('fine', 0x2a2e33, { r: .5, m: .5 }); for (const s of [-1, 1]) { st.at(s * 14, 0, -1, -s * PI / 2, 1, () => { for (let r = 0; r < 4; r++) { st.add(wood, 'box', 0, .4 + r * .45, -r * .9 - .1, 14.6, .1, .86); st.add(M('plain', 0xd9d2c4), 'box', 0, .175 + r * .225, -r * .9 - .3, 14.4, .35 + r * .45, .5) } for (const x of [-7.35, 7.35]) for (let r = 0; r < 4; r++)st.add(rail, 'cyl', x, .9 + r * .45, -r * .9 - .1, .028, 1.1, .028) }); Kit.people(st, s * 14, -1, 14, 4, -s * PI / 2) }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = s * 10.4, z = -7.5 + i * -1.0; banner(st, x + s * i * 1.5, z, [0xd9a437, 0x2c7a6a, 0xb5382c][i]) }
+  flag(st, -9, -12, 8, 'kr'); folk(st, [[-19, 16, .5], [20, 13, -.4], [-22, -14, 1], [20, -16, 3], [4, -26, 3.1], [-6, 18, 2]], [{ top: 0xc94f6a, bottom: 0xc94f6a, skirt: 0x3d6fa8, style: 'bun', skin: AS[0] }, ...tone(LOOK, AS)]);
+  return { st: st.finish(), spots: [[-9, -20], [18, 6], [-20, 8]], R: 34, hq: 1 }
+}
+/* 세로 깃발 */
+function banner(st, x, z, c) { st.add(M('fine', 0x3a2a20, { r: .6 }), 'cyl', x, 2.6, z, .035, 5.2, .035); st.add(M('plain', 0xe3b23c, { m: .7, r: .3 }), 'sph', x, 5.25, z, .08); const g = new T.PlaneGeometry(.8, 3.4, 5, 14); g.translate(.42, 0, 0); const m = new T.MeshStandardMaterial({ color: c, side: T.DoubleSide, roughness: .85 }), o = st.obj(g, m, x, 3.4, z), p = g.attributes.position, b = p.array.slice(); st.upd.push((dt, t) => { for (let i = 0; i < p.count; i++) { const X = b[i * 3], Y = b[i * 3 + 1]; p.setZ(i, (Math.sin(X * 3 - t * 3.4 + Y * 1.3 + x) * .1 + Math.sin(t * 1.3 + x) * .1) * X * 1.6) } p.needsUpdate = true; g.computeVertexNormals() }) }
+/* 북악산과 인왕산 */
+function bugak(st) {
+  const A = Q.high ? 300 : 150, B = Q.high ? 90 : 45, g = new T.PlaneGeometry(1, 1, A, B), p = g.attributes.position, PK = [[-40, -560, 215, 178], [-150, -640, 190, 120], [90, -650, 230, 105], [-430, -430, 200, 138], [-520, -300, 170, 105], [-330, -560, 170, 95], [330, -600, 260, 80], [520, -420, 240, 70], [-620, -100, 260, 70], [640, -160, 260, 60]];
+  const H = (x, z) => { let h = 0; for (const [a, b, r, t] of PK) { const dx = (x - a) / r, dz = (z - b) / r, d = Math.hypot(dx, dz), an = Math.atan2(dz, dx), w = d * (1 + .16 * Math.sin(an * 5 + a) + .1 * Math.sin(an * 9 + b)); h = Math.max(h, t * Math.pow(Math.max(0, 1 - w * .62), 1.55)) + Math.min(h, t * Math.pow(Math.max(0, 1 - w * .62), 1.55)) * .25 } const n = 1 - Math.abs(fbm(x * .011 + 9, z * .011 + 3, 5) * 2 - 1); return h * (.72 + .42 * n) + 14 * fbm(x * .02, z * .02, 4) * sm(180, 330, Math.hypot(x, z)) };
+  for (let j = 0, i = 0; j <= B; j++)for (let q = 0; q <= A; q++, i++) { const a = lerp(PI * .42, PI * 1.58, q / A), r = lerp(185, 900, (j / B) ** 1.25), x = Math.sin(a) * r, z = Math.cos(a) * r; p.setXYZ(i, x, H(x, z) * sm(0, .12, j / B) - 3, z) }
+  g.computeVertexNormals(); if (g.attributes.normal.getY(A * 3) < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const s = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = s } g.computeVertexNormals() } const o = st.obj(g, Kit.forest(st.dir)); o.castShadow = o.receiveShadow = false; o.renderOrder = 3
+}
+function krLite() {
     setSeed(21); const st = new Stage('morning', { el: 30, az: 42, cv: .42 }), stone = M('tile', 0xc9c2b2, { s: 1.5 }), gran = M('brick', 0xcfc9bc, { s: 1.2 }), red = M('plain', 0x8e2f22, { r: .6 }), green = M('plain', 0x2f6b5a, { r: .7 }), tile = M('roof', 0x4a4f57, { r: .7 });
     ground(st, stone, { size: 170 }); ground(st, M('grass', 0x7f8f52), { size: 900, h: () => -.12 }); mountains(st, { r0: 190, r1: 800, h: 150, a0: PI * .52, a1: PI * 1.48, low: 0x43573a, mid: 0x6f7259, f: .0075, sd: 4 });
     const hall = (x, z, w, d, two, s = 1) => st.at(x, 0, z, 0, s, () => {
@@ -34,7 +61,11 @@ export const PLACES = {
     st.add(M('tile', 0x2f63a8, { s: 1, r: .8 }), 'box', 0, .06, 0, 12, .12, 12); st.add(M('tile', 0xc4473a, { s: 1, r: .8 }), 'box', 0, .04, 0, 14, .1, 14); for (const s of [-1, 1]) stand(st, s * 14, -1, 14, 4, -s * PI / 2); flag(st, -9, -12, 8, 'kr');
     folk(st, [[-16, 14, .5], [15, 12, -.4], [-22, -14, 1], [20, -16, 3], [4, -26, 3.1], [-6, 18, 2]], [{ top: 0xc94f6a, bottom: 0xc94f6a, skirt: 0x3d6fa8, style: 'bun', skin: AS[0] }, ...tone(LOOK, AS)]);
     return { st: st.finish(), spots: [[-9, -20], [18, 6], [-20, 8]], R: 34 }
-  },
+  }
+
+export const PLACES = {
+  /* 경복궁 근정전 앞. 블렌더 모델을 받았으면 krHQ, 못 받았으면 예전 간단한 장면 */
+  kr() { return Kit.has('kr') ? krHQ() : krLite() },
   /* 만리장성 */
   cn() {
     setSeed(22); const st = new Stage('day', { cv: .45, fog: .0021, el: 38, az: 55 }), br = M('brick', 0x9f8f78, { s: 1.1 }); const path = t => { const x = Math.sin(t * 5.2) * 60 * t + (t - .15) * 70, z = -34 - t * 330; return [x, z] }, H = (x, z) => { const d = Math.hypot(x, z); let y = sm(24, 120, d) * (fbm(x * .011 + 3, z * .011 + 8, 5) * 95 - 18); if (z > 0) y *= .35; return y };

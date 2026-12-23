@@ -119,3 +119,6 @@ python -m http.server 8000
 - 글꼴: Google Fonts의 Black Han Sans, IBM Plex Sans KR (인터넷이 없으면 기본 글꼴)
 - 사람 몸, 옷, 머리카락: MakeHuman (CC0), `models/` 폴더. 올릴 때 이 폴더를 꼭 함께 올려야 합니다.
 - 명소, 비행기, 경기장은 모두 코드로 그렸습니다.
+
+## 블렌더 모델
+한국 장면(근정전, 행각, 소나무, 관중)은 `models/world/` 폴더의 모델을 씁니다. 모두 이 게임을 위해 `tools/` 폴더의 파이썬으로 직접 만들었습니다. 관중의 몸은 MakeHuman(CC0) 자료를 줄인 것입니다. 폴더를 빼고 올리면 예전의 간단한 장면이 나옵니다.

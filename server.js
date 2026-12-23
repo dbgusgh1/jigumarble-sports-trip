@@ -3,7 +3,7 @@
 // 학생들은 같은 와이파이에서 화면에 나온 주소로 들어옵니다.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 const PORT = +process.argv[2] || 8000, ROOT = __dirname, MAX = 40, rooms = new Map();
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { let u; try { u = decodeURIComponent(q.url.split('?')[0]) } catch (e) { r.writeHead(400); r.end(); return } if (u === '/ws-check') { r.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }); r.end('jigumarble'); return } const f = path.normalize(path.join(ROOT, u.endsWith('/') ? u + 'index.html' : u)); if (!f.startsWith(ROOT + path.sep) || !TYPE[path.extname(f)] || /[\\/]\./.test(f.slice(ROOT.length))) { r.writeHead(404); r.end(); return } fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end() } else { r.writeHead(200, { 'content-type': TYPE[path.extname(f)], 'cache-control': 'max-age=600' }); r.end(b) } }) });
 /* 웹소켓 */
 const frame = s => { const b = Buffer.from(s), n = b.length, h = n < 126 ? Buffer.from([129, n]) : n < 65536 ? Buffer.from([129, 126, n >> 8, n & 255]) : null; if (!h) { const H = Buffer.alloc(10); H[0] = 129; H[1] = 127; H.writeBigUInt64BE(BigInt(n), 2); return Buffer.concat([H, b]) } return Buffer.concat([h, b]) };

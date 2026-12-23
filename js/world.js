@@ -18,14 +18,14 @@ export const ren = new T.WebGLRenderer({ canvas: document.getElementById('view')
 ren.toneMapping = T.ACESFilmicToneMapping; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
 export const cam = new T.PerspectiveCamera(50, 1, .1, 6000);
 export const Q = { high: true, time: { value: 0 } };
-let comp = null, rp, bloom;
+let comp = null, rp, bloom; const GR = { value: new T.Vector3() }; // 색 보정: 대비, 채도, 가장자리 어둡기(장면마다 userData.grade)
 export function size() {
   const w = innerWidth, h = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, Q.high ? 1.6 : .85)); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   if (comp) { comp.dispose(); comp = null }
-  if (Q.high) { const p = ren.getPixelRatio(); comp = new EffectComposer(ren, new T.WebGLRenderTarget(w * p, h * p, { type: T.HalfFloatType, samples: 4 })); comp.setPixelRatio(p); comp.setSize(w, h); comp.addPass(rp = new RenderPass(new T.Scene(), cam)); comp.addPass(bloom = new UnrealBloomPass(new T.Vector2(w / 2, h / 2), .16, .5, 1)); comp.addPass(new OutputPass()) }
+  if (Q.high) { const p = ren.getPixelRatio(); comp = new EffectComposer(ren, new T.WebGLRenderTarget(w * p, h * p, { type: T.HalfFloatType, samples: 4 })); comp.setPixelRatio(p); comp.setSize(w, h); comp.addPass(rp = new RenderPass(new T.Scene(), cam)); comp.addPass(bloom = new UnrealBloomPass(new T.Vector2(w / 2, h / 2), .16, .5, 1)); const op = new OutputPass(); op.material.uniforms.gr = GR; op.material.fragmentShader = op.material.fragmentShader.replace('void main()', 'uniform vec3 gr;\nvoid main()').replace(/\}\s*$/, `vec3 c=clamp(gl_FragColor.rgb,0.,1.);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.+gr.y);c=mix(c,c*c*(3.-2.*c),gr.x);c+=gr.x*.05*(vec3(1.,.86,.62)*l-vec3(.45,.6,.75)*(1.-l)*.35);vec2 q=vUv-.5;c*=1.-gr.z*smoothstep(.25,.95,dot(q,q)*2.4);gl_FragColor.rgb=clamp(c,0.,1.);}`); comp.addPass(op) }
 }
 export function quality(h) { Q.high = h; ren.shadowMap.enabled = h; size() }
-export function render(scene) { if (comp) { rp.scene = scene; bloom.strength = scene.userData.bloom ?? .16; comp.render() } else ren.render(scene, cam) }
+export function render(scene) { if (comp) { rp.scene = scene; bloom.strength = scene.userData.bloom ?? .16; GR.value.fromArray(scene.userData.grade || [0, 0, 0]); comp.render() } else ren.render(scene, cam) }
 addEventListener('resize', size);
 
 /* ── 셰이더 공통 잡음 ── */
@@ -57,6 +57,7 @@ const PAT = {
   hair: `float n=vnoise(p*vec3(60.,7.,60.)),k=fbm(p*8.);diffuseColor.rgb*=.55+.7*n+.3*k;hg=n*.004;rgh=.38+.3*n;`,
   mesh: `vec2 u=abs(fract(p.xy*30.)-.5);float g=step(.36,max(u.x,u.y));diffuseColor.rgb*=.35+1.1*g;hg=g*.002;`,
   vest: `vec2 u=vec2(atan(p.x,p.z)*1.6,p.y*1.15);vec2 f=abs(fract(u*1.15)-.5);float e=smoothstep(.5,.43,max(f.x,f.y));float dot_=length((p.xy-vec2(0.,.62))*vec2(1.,1.))*step(0.,p.z);diffuseColor.rgb*=.72+.32*e;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92),smoothstep(.25,.235,dot_)*smoothstep(.19,.205,dot_));hg=e*.012;`,
+  gear: `float n=vnoise(p*46.),X=abs(p.x);float ln=smoothstep(.012,.004,abs(X-.085-.05*p.y));ln=max(ln,smoothstep(.012,.004,abs(p.y-.1+X*.35))*step(.1,X));vec2 v=vec2(abs(fract(p.z*5.5)-.5)/5.5,p.y-.3);float vt=smoothstep(.02,.014,length(v*vec2(1.,.45)))*step(X,.07);float ear=smoothstep(.035,.028,length(vec2(p.y+.035,p.z+.01)))*step(.24,X);float d=max(max(ln*.6,vt),ear);diffuseColor.rgb*=(.94+.1*n)*mix(1.,.28,d);hg=n*.0006-d*.012;rgh=.5+.15*n;`,
   wave: `float n=fbm(p*2.);diffuseColor.rgb*=.9+.2*n;`
 };
 export function mat(kind = 'plain', color = 0xffffff, o = {}) {
@@ -201,7 +202,7 @@ export function grassField(st, n, R, test, y = () => 0, cols = [0x6f8f3a, 0x86a0
 
 /* ── 사람의 자세 ── 몸은 body.js */
 // 자세: 관절 이름 → [x, y, z] 회전. 팔다리는 x가 음수면 앞으로 갑니다
-export function pose(h, p, k = 1) { for (const n in h.J) { if (n === 'hip') { const a = p.hip || [0, 0, 0]; h.J.hip.position.y += ((p.y ?? .93) - h.J.hip.position.y) * k; rot(h.J.hip, a, k) } else rot(h.J[n], p[n] || [0, 0, 0], k) } }
+export function pose(h, p, k = 1) { for (const n in h.J) { if (n === 'hip') { const a = p.hip || [0, 0, 0]; h.J.hip.position.y += ((p.y ?? .93) - h.J.hip.position.y) * k; rot(h.J.hip, a, k) } else rot(h.J[n], p[n] || [0, 0, 0], k) } if (h.live) h.live() }
 const rot = (j, a, k) => { j.rotation.x += (a[0] - j.rotation.x) * k; j.rotation.y += ((a[1] || 0) - j.rotation.y) * k; j.rotation.z += ((a[2] || 0) - j.rotation.z) * k };
 export const POSE = {
   idle: t => ({ y: .925 + Math.sin(t * 2) * .003, sp: [.02 + Math.sin(t * 2) * .012], nk: [0, Math.sin(t * .6) * .25], shL: [.05, 0, .1], shR: [.05, 0, -.1], elL: [-.2], elR: [-.2], thL: [0, 0, .03], thR: [0, 0, -.03] }),
