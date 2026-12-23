@@ -36,7 +36,7 @@
 - 확인한 것: server.js로 브라우저 3개와 접속 프로그램 27개 동시 접속, 보안 규칙 17가지, 파이어베이스 통로는 흉내 서버로 시험. **실제 파이어베이스 프로젝트와 학생 기기 30대로는 아직 시험하지 않았다.**
 
 ## 교사 모드
-`main.js`의 `teacher()`(게임 목록), `testPlay`(경기), `testMission`(비행기 미션), `testDraw`(국기 그리기). `tst`가 참이면 난이도를 `tlv`에 따로 두고 기록(`S`)을 건드리지 않는다.
+`main.js`의 `teacher()`(게임 목록), `testTour`(퀴즈 없는 나라 탐방, 끝나면 바로 경기), `testPlay`(경기), `testMission`(비행기 미션), `testDraw`(국기 그리기). `tst`가 참이면 난이도를 `tlv`에 따로 두고 기록(`S`)을 건드리지 않는다.
 
 ## 경기 엔진 규칙
 `엔진(코드, 장소, ui)` → `{g, tick(dt, I), bot(I, 실력), score(), won(), text(), done, st?}`
