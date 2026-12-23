@@ -21,7 +21,7 @@ export function doubles(code, pl, ui) {
   const SEQ = [[A[0], B[0]], [B[0], A[1]], [A[1], B[1]], [B[1], A[0]]];
   const g = { sa: 0, sb: 0, s: 'set', q: 0, warn: 0, c: 0, clk: 0, tm: 0, n: 0, best: 0, tut: 1, ok: 0, extra: 0, P: A[0], O: B[0], me: A[0] }; let path = null, order = [];
   const strict = () => !g.tut && Math.max(g.sa, g.sb) >= STRICT, other = p => (p.t ? B : A)[1 - p.k];
-  const turnNo = () => { const n = g.sa + g.sb; D2 = 2 * (TO - 1); return n < D2 ? n >> 1 : (D2 >> 1) + n - D2 }, seq = () => g.tut ? SEQ[g.tut < 3 ? 0 : 1] : SEQ[turnNo() % 4];
+  const turnNo = () => { const n = g.sa + g.sb, D2 = 2 * (TO - 1); return n < D2 ? n >> 1 : (D2 >> 1) + n - D2 }, seq = () => g.tut ? SEQ[g.tut < 3 ? 0 : 1] : SEQ[turnNo() % 4];
   const hud = () => ui.vs({ a: '우리 팀', b: ['클럽 복식조', '성 대표 복식조', '국가대표 복식조'][lv], sa: g.tut ? 0 : g.sa, sb: g.tut ? 0 : g.sb, ra: 0, rb: 0, r: 0, t: g.tut ? '연습' : strict() ? `경고 ${g.warn} / 2` : `${TO}점` });
   let bk = ''; const btns = () => { const [S] = seq(), k = g.s === 'set' ? (S.t ? (strict() ? 'r' : 'w') : 's') : 'p'; const nk = k + (g.tut ? 1 : 0); if (nk === bk) return; bk = nk; const sw = ['g', '선수 바꾸기', 'V'], c = g.tut ? ['c', '연습 넘기기', 'C'] : null; ui.btn((k === 's' ? [['a', '톱스핀 서브', 'Z'], ['b', '백스핀 서브', 'X'], c || ['c', '', 'C'], sw] : k === 'r' ? [['a', '준비 완료', 'Z'], ['b', '', 'X'], ['c', '', 'C'], sw] : [['a', '드라이브', 'Z'], ['b', '짧게', 'X'], c || ['c', '', 'C'], sw]), '방향키로 움직이고 V로 조종할 선수를 바꿔요'); for (const b of document.querySelectorAll('#btns button')) if (b.dataset.k !== 'g' && b.firstChild.nodeType !== 3) b.hidden = true };
   ui.cfg('net'); hud();
