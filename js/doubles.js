@@ -1,11 +1,11 @@
-// 탁구 복식: 연습(자리와 순서 배우기) → 실전(11점). 우리 팀 두 명을 모두 직접 조종합니다.
-// 규칙: 서브는 오른쪽에서 대각선으로, 두 사람이 번갈아 치기, 서브는 2점마다 바뀜(10:10부터는 1점마다)
+// 탁구 복식: 연습(자리와 순서 배우기) → 실전(7점). 우리 팀 두 명을 모두 직접 조종합니다.
+// 규칙: 서브는 오른쪽에서 대각선으로, 두 사람이 번갈아 치기, 서브는 2점마다 바뀜(듀스인 6:6부터는 1점마다)
 import { T, G, cl, lerp, sm, mat, Q } from './world.js';
 import { human, pose, POSE, plant, reach, clip } from './body.js';
 import { V, R, rr, PI, fx, look, wide, M, place, damp } from './fx.js';
 import { at, court, racket, CF, mkBall, Trail } from './net.js';
 // v 상대 빠르기, miss 상대 실수, er 우리 실수(이어 칠수록 늘어남), T 공이 날아가는 시간, help 자동으로 따라가는 도움
-const LV = [{ v: 3.4, miss: .13, er: .02, T: 1.05, help: .7 }, { v: 3.9, miss: .075, er: .04, T: .86, help: .42 }, { v: 4.4, miss: .04, er: .06, T: .72, help: .22 }], TO = 11, STRICT = 6;
+const LV = [{ v: 3.4, miss: .13, er: .02, T: 1.05, help: .7 }, { v: 3.9, miss: .075, er: .04, T: .86, help: .42 }, { v: 4.4, miss: .04, er: .06, T: .72, help: .22 }], TO = 7, STRICT = 4; // 끝나는 점수, 스스로 자리를 찾기 시작하는 점수
 const NAME = { top: '톱스핀', back: '백스핀' };
 export function doubles(code, pl, ui) {
   const C = CF.cn, st = pl.st, sc = st.scene, Y = C.Y, TY = Y + C.ty, lv = ui.lv ?? 1, D = LV[lv], coach = document.getElementById('coach'), P = V(), Pq = V(); court(C, sc);
@@ -21,7 +21,7 @@ export function doubles(code, pl, ui) {
   const SEQ = [[A[0], B[0]], [B[0], A[1]], [A[1], B[1]], [B[1], A[0]]];
   const g = { sa: 0, sb: 0, s: 'set', q: 0, warn: 0, c: 0, clk: 0, tm: 0, n: 0, best: 0, tut: 1, ok: 0, extra: 0, P: A[0], O: B[0], me: A[0] }; let path = null, order = [];
   const strict = () => !g.tut && Math.max(g.sa, g.sb) >= STRICT, other = p => (p.t ? B : A)[1 - p.k];
-  const turnNo = () => { const n = g.sa + g.sb; return n < 20 ? n >> 1 : 10 + n - 20 }, seq = () => g.tut ? SEQ[g.tut < 3 ? 0 : 1] : SEQ[turnNo() % 4];
+  const turnNo = () => { const n = g.sa + g.sb; D2 = 2 * (TO - 1); return n < D2 ? n >> 1 : (D2 >> 1) + n - D2 }, seq = () => g.tut ? SEQ[g.tut < 3 ? 0 : 1] : SEQ[turnNo() % 4];
   const hud = () => ui.vs({ a: '우리 팀', b: ['클럽 복식조', '성 대표 복식조', '국가대표 복식조'][lv], sa: g.tut ? 0 : g.sa, sb: g.tut ? 0 : g.sb, ra: 0, rb: 0, r: 0, t: g.tut ? '연습' : strict() ? `경고 ${g.warn} / 2` : `${TO}점` });
   let bk = ''; const btns = () => { const [S] = seq(), k = g.s === 'set' ? (S.t ? (strict() ? 'r' : 'w') : 's') : 'p'; const nk = k + (g.tut ? 1 : 0); if (nk === bk) return; bk = nk; const sw = ['g', '선수 바꾸기', 'V'], c = g.tut ? ['c', '연습 넘기기', 'C'] : null; ui.btn((k === 's' ? [['a', '톱스핀 서브', 'Z'], ['b', '백스핀 서브', 'X'], c || ['c', '', 'C'], sw] : k === 'r' ? [['a', '준비 완료', 'Z'], ['b', '', 'X'], ['c', '', 'C'], sw] : [['a', '드라이브', 'Z'], ['b', '짧게', 'X'], c || ['c', '', 'C'], sw]), '방향키로 움직이고 V로 조종할 선수를 바꿔요'); for (const b of document.querySelectorAll('#btns button')) if (b.dataset.k !== 'g' && b.firstChild.nodeType !== 3) b.hidden = true };
   ui.cfg('net'); hud();
