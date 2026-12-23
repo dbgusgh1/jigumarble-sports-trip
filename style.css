@@ -245,3 +245,8 @@ h1,h2,.logo{font-family:"Black Han Sans","IBM Plex Sans KR","Malgun Gothic",sans
 #btns .g{font-size:15px}
 @media(max-height:470px){#coach{top:56px;font-size:15px;padding:6px 14px;max-width:min(460px,calc(100% - 300px))}}
 @media(max-width:640px){#coach{top:128px;font-size:15px}}
+
+/* ── 문화 이야기 사진 ── */
+.photo{margin:8px 0 12px}.photo img{display:block;width:100%;height:min(40vh,340px);object-fit:cover;border-radius:12px;background:#dfe5e9}
+.photo figcaption{margin-top:6px;font-size:16px;font-weight:600;line-height:1.35}.photo a{font-size:12px;color:var(--mut)}
+@media(max-height:470px){.photo{float:right;width:46%;margin:0 0 6px 14px}.photo img{height:44vh}.photo figcaption{font-size:13px}.photo a{font-size:11px}}

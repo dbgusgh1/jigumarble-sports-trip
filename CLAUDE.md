@@ -14,6 +14,7 @@
 - `js/fx.js`: 손맛. 타격 순간 정지(`fx.stop`), 느린 화면(`fx.slow`), 흔들림(`fx.shake`), 시점(`look`)
 - `js/sky.js`: 지구본(`Globe`), 여객기, 비행 장면(`Flight`)
 - `js/mission.js`: 비행 자유 시간 미션 4가지(별 모으기, 국기 짝 맞추기, 기내식 지키기, 스트레칭). `LIST`와 `GAMES`에 넣으면 늘어난다. 한 비행에 두 개까지
+- `js/photos.js`: 문화 이야기 사진 42장(위키미디어 공용 주소, 찍은 사람, 이용 허락, 설명). `cult`와 순서가 같다. 출처 표시는 지우면 안 된다
 - `js/places.js`: 나라별 장소 `PLACES[코드]()` → `{st, spots, game, spawn, R, y}`. 원점이 경기장, 명소는 -z 쪽.
 - `js/sports.js`: 나라와 경기 엔진 연결표 `SPORT`. `OWN`에 있는 나라(호주, 독일)는 경기 전용 장면을 새로 만든다.
 - 경기 엔진: `fight.js`(태권도, 펜싱), `net.js`(탁구 단식, 테니스, 배드민턴, 세팍타크로), `doubles.js`(탁구 복식. `ui.dbl`이 참일 때. 연습 `g.tut` 1~3 → 실전 0, `STRICT`점부터 자리 안내를 끄고 경고), `shoot.js`(축구, 수구), `race.js`(사이클, 장애물 경주), `ride.js`(서핑, 루지), `field.js`(원반, 리본)

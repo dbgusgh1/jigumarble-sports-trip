@@ -10,6 +10,7 @@ import { hub } from './hub.js';
 import { K } from './class.js';
 import { makeBody, JUMP } from './friends.js';
 import { Mission } from './mission.js';
+import { photo, preload } from './photos.js';
 const $ = i => document.getElementById(i), show = (i, v = true) => { $(i).hidden = !v }, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e }, wait = ms => new Promise(r => setTimeout(r, ms)), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
 /* 받침에 맞는 조사 */
 const has = w => { const c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 > 0 }, eul = w => w + (has(w) ? '을' : '를'), ro = w => { const c = (w.charCodeAt(w.length - 1) - 44032) % 28; return w + (c > 0 && c !== 8 ? '으로' : '로') };
@@ -68,7 +69,7 @@ function choices(list, right, why, done, box) { const o = el('div', 'opts'), w =
 const ask = (title, sub, list, right, why) => new Promise(r => { const box = el('div'); choices(list, right, why, ok => { const b = Btn('계속', () => r(ok)); box.append(el('br'), b); b.focus({ preventScroll: true }) }, box); page(H2(title), Pp(sub, 'big'), box) });
 
 /* 문화 배우기: 이야기 하나를 읽고 퀴즈를 맞혀야 끝납니다. 틀리면 이야기를 다시 읽고 풉니다. 한 번에 맞히면 true */
-async function learn(c, i, n, alive) { const [t, s] = C[c].cult[i], q = C[c].cq[i]; for (let k = 0; ; k++) { await press1('퀴즈 풀기', H2(t), Pp(s, 'big'), Pp(k ? '다시 잘 읽어 보세요. 같은 퀴즈가 한 번 더 나와요.' : `문화 이야기 ${n} / 3. 읽고 나면 퀴즈가 나와요.`)); if (!alive()) return false; const ok = await ask(`${t} 퀴즈`, q[0], q.slice(1), q[1], s); if (!alive()) return false; if (ok) return !k } }
+async function learn(c, i, n, alive) { const [t, s] = C[c].cult[i], q = C[c].cq[i]; for (let k = 0; ; k++) { await press1('퀴즈 풀기', H2(t), photo(c, i), Pp(s, 'big'), Pp(k ? '다시 잘 읽어 보세요. 같은 퀴즈가 한 번 더 나와요.' : `문화 이야기 ${n} / 3. 읽고 나면 퀴즈가 나와요.`)); if (!alive()) return false; const ok = await ask(`${t} 퀴즈`, q[0], q.slice(1), q[1], s); if (!alive()) return false; if (ok) return !k } }
 /* 경기 전에 규칙을 배우고 퀴즈를 맞힙니다 */
 async function learnRule(c, alive) { const k = C[c], q = k.q; for (let n = 0; ; n++) { const u = el('ul'); k.rule.forEach(t => u.append(el('li', '', t))); await press1('퀴즈 풀기', H2(`${k.sport} 규칙을 배워요`), u, Pp(n ? '다시 잘 읽어 보세요. 같은 퀴즈가 한 번 더 나와요.' : '마지막 퀴즈예요. 맞히면 경기가 열려요!')); if (!alive()) return false; const ok = await ask('경기 전 마지막 퀴즈', q[0], q.slice(1), q[1], k.rule[0]); if (!alive()) return false; if (ok) return !n } }
 
@@ -105,7 +106,7 @@ async function again(c) { const t = ++tok; cur = c; try { const r = await sport(
 /* ── 여행 한 번 ── */
 async function travel(c) {
   const t = ++tok, alive = () => t === tok, k = C[c], rec = { cap: 0, flag: 0, draw: null, quiz: 0 }; cur = c; audio(); try {
-    if (S.at !== c || K.on) { K.where('f:' + c); await fly(c, alive); if (!alive()) return; rec.flew = 1; rec.mis = F && F.mis || []; S.at = c; (S.path ||= []).push(c); save() } sect('walk'); show('walk', false); show('sheet', false); ambient(500, .02); await loading(`${k.n}에 도착하는 중`, `${k.place} 근처에 내려요`, () => { freeF(); P = PLACES[c](); initWalk(c); K.where(c) }); if (!alive()) return;
+    if (S.at !== c || K.on) { K.where('f:' + c); await fly(c, alive); if (!alive()) return; rec.flew = 1; rec.mis = F && F.mis || []; S.at = c; (S.path ||= []).push(c); save() } sect('walk'); show('walk', false); show('sheet', false); ambient(500, .02); await loading(`${k.n}에 도착하는 중`, `${k.place} 근처에 내려요`, () => { freeF(); P = PLACES[c](); initWalk(c); K.where(c) }); preload(c); if (!alive()) return;
     { rec.cap = await ask(rec.flew ? '관제탑에서 묻습니다' : '여행 준비', `${k.n}의 수도는 어디인가요?${rec.flew ? ' 맞히면 입국을 허가합니다.' : ''}`, [k.cap, ...k.caps], k.cap, { au: '가장 큰 도시는 시드니지만, 수도는 캔버라예요.', br: '리우데자네이루는 1960년까지 수도였고, 지금은 브라질리아예요.', id: '새 수도 누산타라를 짓고 있지만, 지금 수도는 자카르타예요.' }[c] || `${k.n}의 수도는 ${k.cap}${has(k.cap) ? '이에요' : '예요'}.`); if (!alive()) return }
     rec.flag = await flagPick(c); if (!alive()) return; if (S.set.draw) { rec.draw = await flagDraw(c); if (!alive()) return } close();
     if (S.set.walk) { rec.cult = await walk(c, alive); if (!alive()) return } else { rec.cult = 0; for (let i = 0; i < 3; i++) { if (await learn(c, i, i + 1, alive)) rec.cult++; if (!alive()) return } close() }

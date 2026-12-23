@@ -114,6 +114,7 @@ python -m http.server 8000
 - Three.js r160 (MIT, `vendor/THREE-LICENSE.txt`)
 - 지구 사진: NASA Blue Marble 계열 이미지, `three-globe` 패키지(MIT)에 들어 있는 파일
 - Firebase JavaScript SDK 13.5 (Apache-2.0), `vendor/firebase.js`로 필요한 부분만 묶었습니다.
+- 문화 이야기 사진: 위키미디어 공용. 찍은 사람과 이용 허락은 사진 아래와 `js/photos.js`에 있습니다. 사진은 위키미디어 서버에서 바로 불러오므로 인터넷이 필요하고, 막혀 있으면 글만 나옵니다.
 - 국기: `svg-country-flags` 패키지 (퍼블릭 도메인)
 - 글꼴: Google Fonts의 Black Han Sans, IBM Plex Sans KR (인터넷이 없으면 기본 글꼴)
 - 명소, 사람, 비행기, 경기장은 모두 코드로 그렸습니다.
