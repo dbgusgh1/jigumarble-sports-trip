@@ -218,3 +218,24 @@ h1,h2,.logo{font-family:"Black Han Sans","IBM Plex Sans KR","Malgun Gothic",sans
 #title .row{max-width:760px}
 @media(max-width:640px){.rank>div{grid-template-columns:26px minmax(70px,1fr) 62px auto}.rank .z{display:none}.rank .s{display:none}.rank .x{padding:2px 6px}#emo{bottom:124px}.incls #where{top:112px}}
 @media(max-height:470px){#emo{bottom:112px;grid-template-columns:repeat(5,1fr);width:520px}#emo button{min-height:38px;font-size:14px}}
+
+/* ── 달리기, 비행 미션 ── */
+#walk~#btns .c.run,#btns .c.run{background:#e08a00;box-shadow:0 0 0 4px #ffd34a}
+#mission{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(700px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;background:var(--paper);border-radius:16px;padding:18px 22px 20px;z-index:5}
+#mission h2{margin:0 0 12px;font-size:clamp(22px,3.6vw,32px);line-height:1.15}#mission .row{margin-top:14px}
+.mlist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mlist button{display:grid;grid-template-columns:52px 1fr;column-gap:10px;align-items:center;min-height:78px;padding:10px 12px;background:#e4eaee;text-align:left;line-height:1.3;border-radius:12px}
+.mlist button:hover{background:#d3dfe7}.mlist .did{opacity:.55}
+.mlist i{grid-row:1/3;font-size:36px;font-style:normal;text-align:center}.mlist b{align-self:end;font-size:18px}.mlist small{align-self:start;font-size:14px;color:var(--mut)}
+.mhud{font-weight:700;font-size:19px;text-align:center;white-space:pre}.mtip{margin:8px 0 0;text-align:center;font-size:15px;color:var(--mut)}
+#mission.star{top:14px;transform:translateX(-50%);width:auto;padding:9px 20px 10px;pointer-events:none}#mission.star .mtip{margin:2px 0 0}
+.mcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.mcards button{height:clamp(56px,15vh,96px);padding:4px;background:var(--sky);border-radius:10px;overflow:hidden}
+.mcards span{display:none;font-weight:700;font-size:clamp(13px,2.4vw,18px);line-height:1.15}.mcards img{max-width:100%;height:clamp(40px,11vh,70px);object-fit:contain;display:block;margin:auto;border:1px solid #0003}
+.mcards .up{background:#fff;box-shadow:inset 0 0 0 2px #c3ced6}.mcards .up span{display:block}.mcards .ok{background:#dff3e4;box-shadow:inset 0 0 0 3px var(--ok)}
+.mtray{position:relative;height:clamp(120px,30vh,190px);overflow:hidden}.mtray .tr{position:absolute;left:14%;right:14%;top:62%;height:14px;border-radius:9px;background:#8a96a0;transform-origin:50% 50%}
+.mtray .fd{position:absolute;left:50%;bottom:12px;width:140px;margin-left:-70px;text-align:center;font-size:36px;line-height:1;white-space:nowrap}
+.mbt{display:flex;justify-content:center;gap:26px}.mbt button{width:112px;height:64px;font-size:26px;background:var(--sky);color:#fff;border-radius:14px;touch-action:none}
+.mbody{display:block;margin:4px auto 0;height:min(38vh,300px);max-width:100%}.mv{margin:4px 0 0;text-align:center;font-weight:700;font-size:22px}.ms{margin:0;text-align:center;font-size:17px}
+@media(max-height:470px){#mission{padding:10px 16px 12px}#mission h2{margin-bottom:8px}.mlist button{min-height:58px;padding:6px 10px}.mlist small{font-size:13px}.mhud{font-size:16px}.mtip{margin-top:4px;font-size:13px}#mission .row{margin-top:8px}}
+@media(max-width:560px){.mlist{grid-template-columns:1fr}.mlist button{min-height:64px}}
