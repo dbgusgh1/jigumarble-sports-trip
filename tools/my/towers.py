@@ -46,15 +46,51 @@ def twin(hq):
     tiled(b, (-52, 0, 26), (104, 0, 0), (0, 10, 0), 8, 1, 'deck', (0, 0, 1)); tiled(b, (-52, 10, 26), (104, 0, 0), (0, 0, -40), 8, 4, 'plaza', (0, 1, 0))
     for sx in (-1, 1): tiled(b, (sx*52, 0, 26), (0, 0, -40), (0, 10, 0), 3, 1, 'deck', (sx, 0, 0))
     return b
-def bldg(kind, hq):   # 둘레 고층 건물 네 가지(한 번 만들어 여러 번 놓습니다)
-    b = B(); w, h, d, reg, th = dict(A=(24, 84, 24, 'glassA', 28), B=(30, 56, 16, 'concB', 28), C=(36, 42, 20, 'officeC', 21), D=(16, 112, 16, 'glassD', 28))[kind]; nv = round(h/th)
+def shaft(b, w, d, y0, h, reg, tw, th, cx=0, cz=0):   # 네모 몸통(무늬를 되풀이해 붙인 벽 넷과 지붕)
+    nv = max(1, round(h/th))
     for (p, q, hint, L) in (((-w/2, d/2), (w/2, d/2), (0, 0, 1), w), ((w/2, -d/2), (-w/2, -d/2), (0, 0, -1), w), ((w/2, d/2), (w/2, -d/2), (1, 0, 0), d), ((-w/2, -d/2), (-w/2, d/2), (-1, 0, 0), d)):
-        tiled(b, (p[0], 0, p[1]), (q[0]-p[0], 0, q[1]-p[1]), (0, h, 0), max(1, round(L/(24 if kind != 'D' else 16))), nv, reg, hint)
-    b.face([(-w/2, h, d/2), (w/2, h, d/2), (w/2, h, -d/2), (-w/2, h, -d/2)], 'roof', (0, 1, 0))
-    if kind == 'A': b.box((0, h, 0), (w*.7, 5, d*.7), 'steel', 'roof', bottom=False); b.box((0, h+5, 0), (1, 14, 1), 'steel', bottom=False) if hq else None
-    if kind == 'B': b.box((-6, h, 0), (6, 3.5, 6), 'plaza', 'roof', bottom=False); b.box((7, h, 0), (5, 2.5, 5), 'plaza', 'roof', bottom=False) if hq else None
-    if kind == 'C': b.box((0, h, 0), (w*.5, 3, d*.5), 'steel', 'roof', bottom=False)
-    if kind == 'D': b.box((0, h, 0), (w*.72, 9, d*.72), 'glassD', 'roof', bottom=False, ny=1); b.box((0, h+9, 0), (w*.4, 7, d*.4), 'steel', 'roof', bottom=False)
+        tiled(b, (cx+p[0], y0, cz+p[1]), (q[0]-p[0], 0, q[1]-p[1]), (0, h, 0), max(1, round(L/tw)), nv, reg, hint)
+    b.face([(cx-w/2, y0+h, cz+d/2), (cx+w/2, y0+h, cz+d/2), (cx+w/2, y0+h, cz-d/2), (cx-w/2, y0+h, cz-d/2)], 'roof', (0, 1, 0))
+def band(b, w, d, y, t, o, reg, cx=0, cz=0):   # 벽 밖으로 나온 얇은 띠(처마, 차양)
+    b.box((cx, y, cz), (w+2*o, t, d+2*o), reg, reg)
+def bldg(kind, hq):   # 둘레 고층 건물 네 가지(한 번 만들어 여러 번 놓습니다). 층단, 세로 기둥, 발코니, 차양을 진짜 모양으로 만듭니다
+    b = B()
+    if kind == 'A':    # 푸른 유리 건물: 낮은 받침, 두 번 좁아지는 몸, 은빛 세로 기둥
+        shaft(b, 32, 32, 0, 9, 'officeC', 32, 21); band(b, 32, 32, 8.4, .9, .6, 'plaza'); shaft(b, 24, 24, 9, 47, 'glassA', 24, 28); shaft(b, 19, 19, 56, 20, 'glassA', 19, 28); shaft(b, 13, 13, 76, 9, 'steel', 13, 9)
+        band(b, 24, 24, 55.4, 1, .5, 'steel'); band(b, 19, 19, 75.4, 1, .5, 'steel')
+        if hq:
+            for sx in (-1, 1):
+                for sz in (-1, 1): b.box((sx*12, 9, sz*12), (1.5, 47, 1.5), 'steel', bottom=False); b.box((sx*9.5, 56, sz*9.5), (1.2, 20, 1.2), 'steel', bottom=False)
+            for k in (-1, 0, 1):
+                for sz in (-1, 1): b.box((k*6, 9, sz*12.2), (.6, 47, .7), 'steel', bottom=False)
+                b.box((12.2, 9, k*6), (.7, 47, .6), 'steel', bottom=False); b.box((-12.2, 9, k*6), (.7, 47, .6), 'steel', bottom=False)
+            for y in (23, 37): band(b, 24, 24, y, .7, .35, 'steel')
+            b.box((0, 85, 0), (.8, 13, .8), 'steel', bottom=False)
+    if kind == 'B':    # 아파트: 가운데가 튀어나온 두 겹 몸에 층마다 발코니
+        shaft(b, 30, 13, 0, 56, 'concB', 30, 28); shaft(b, 13, 18, 0, 60, 'concB', 26, 30)
+        for x in (-10.8, 10.8):
+            for sz in (-1, 1):
+                if hq:
+                    for f in range(1, 16): b.box((x, f*3.5-.2, sz*7.2), (6.6, 1.15, 1.5), 'plaza', 'plaza')
+                else: b.box((x, 3, sz*6.9), (6.6, 52, .9), 'concB', bottom=False)
+        band(b, 30, 13, 55.8, .8, .5, 'plaza'); band(b, 13, 18, 59.8, .8, .5, 'plaza'); b.box((0, 60.6, 0), (6, 3.5, 6), 'plaza', 'roof', bottom=False)
+        if hq: b.box((-11, 56.6, 0), (4, 2.5, 4), 'plaza', 'roof', bottom=False); b.box((11, 56.6, 0), (4, 2.5, 4), 'plaza', 'roof', bottom=False)
+    if kind == 'C':    # 흰 사무실: 둥근 모서리 쪽 몸과 층마다 나온 차양
+        shaft(b, 26, 20, 0, 42, 'officeC', 26, 21, 5); round_(b, -8, 0, 10, 0, 42, 'officeC', 16 if hq else 8, 2)
+        n = 16 if hq else 8
+        for k in range(n): a0, a1 = k*2*math.pi/n, (k+1)*2*math.pi/n; b.face([(-8, 42, 0), (-8+math.sin(a0)*10, 42, math.cos(a0)*10), (-8+math.sin(a1)*10, 42, math.cos(a1)*10), (-8+math.sin(a1)*10, 42, math.cos(a1)*10)], 'roof', (0, 1, 0))
+        for f in (range(1, 13) if hq else (6, 12)):
+            y = f*3.5-.4; band(b, 26, 20, y, .45, .8, 'plaza', 5)
+            if hq: round_(b, -8, 0, 10.9, y, y+.45, 'plaza', n, 1); [b.face([(-8+math.sin(a)*10, yy, math.cos(a)*10), (-8+math.sin(a)*10.9, yy, math.cos(a)*10.9), (-8+math.sin(c)*10.9, yy, math.cos(c)*10.9), (-8+math.sin(c)*10, yy, math.cos(c)*10)], 'plaza', (0, u, 0)) for k in range(n) for a, c in ((k*2*math.pi/n, (k+1)*2*math.pi/n),) for yy, u in ((y+.45, 1), (y, -1))]
+        b.box((6, 42, 0), (12, 3, 9), 'steel', 'roof', bottom=False)
+    if kind == 'D':    # 구릿빛 유리 탑: 여덟 모 몸, 두 번 좁아지는 꼭대기, 뾰족한 안테나
+        shaft(b, 24, 24, 0, 8, 'officeC', 24, 21); band(b, 24, 24, 7.5, .8, .5, 'plaza'); R8 = math.pi/8
+        for (r, y0, y1, nv) in ((8.4, 8, 92, 3), (6.6, 92, 108, 1), (4.4, 108, 118, 1)):
+            for s in range(8):
+                a0, a1 = R8+s*math.pi/4, R8+(s+1)*math.pi/4; e = r/math.cos(R8); P = lambda a: (math.sin(a)*e, math.cos(a)*e); (x0, z0), (x1, z1) = P(a0), P(a1)
+                tiled(b, (x0, y0, z0), (x1-x0, 0, z1-z0), (0, y1-y0, 0), 1, nv, 'glassD' if r > 5 else 'steel', (x0+x1, 0, z0+z1)); b.face([(0, y1, 0), (x0, y1, z0), (x1, y1, z1), (x1, y1, z1)], 'roof', (0, 1, 0))
+                if hq and r > 5: b.box((x0, y0, z0), (.8, y1-y0+1, .8), 'steel', 'steel', bottom=False)
+        round_(b, 0, 0, .7, 118, 136, 'steel', 5, 1, .08)
     return b
 def pond(hq):   # 분수 연못 둘레 돌(안쪽 70 x 34)과 가운데 분수대. 물은 게임이 그립니다
     b = B()

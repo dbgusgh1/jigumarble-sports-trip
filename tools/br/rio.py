@@ -38,6 +38,6 @@ def bldg(kind, hq):   # 해변 건물(한 번 만들어 여러 번 놓습니다)
     return b
 if __name__ == '__main__':
     start(); random.seed(55); S = sun(40, 42)
-    emit('christ', statue(1), [rotY(S, -.34)], 6., lift=.3); emit('christ_lo', statue(0), [rotY(S, -.34)], 6., lift=.3)
+    emit('christ', statue(1), [rotY(S, -.2)], 6., lift=.3); emit('christ_lo', statue(0), [rotY(S, -.2)], 6., lift=.3)
     for k in 'ABC': emit('h'+k, bldg(k, 1), [S], 8., lift=.35); emit('h'+k+'_lo', bldg(k, 0), [S], 8., lift=.35)
     save(out+'/br_raw.glb')
