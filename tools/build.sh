@@ -5,4 +5,11 @@ python3 kr/atlas.py $W; python3 ground.py $W; python3 kr/palace.py $T; python3 t
 O=$(cd $W && pwd); $PACK -i $T/kr_raw.glb -o $O/kr.glb -cc -kn -vtf -vp 14 -vc 7; $PACK -i $T/trees_raw.glb -o $O/trees.glb -cc -kn -kv -vtf -vp 12; $PACK -i $T/crowd_raw.glb -o $O/crowd.glb -cc -kn -kv -vtf -vp 11 -vc 3
 # 그리스, 이탈리아, 중국(공용 도구 blib.py)과 지중해 나무
 python3 gr/atlas.py $W; python3 it/atlas.py $W; python3 cn/atlas.py $W; python3 gr/parthenon.py $T; python3 it/colosseum.py $T; python3 cn/wall.py $T; python3 trees2.py $T
-for c in gr it cn; do $PACK -i $T/${c}_raw.glb -o $O/$c.glb -cc -kn -vtf -vp 14 -vc 7; done; $PACK -i $T/trees2_raw.glb -o $O/trees2.glb -cc -kn -kv -vtf -vp 12; ls -la $O
+for c in gr it cn; do $PACK -i $T/${c}_raw.glb -o $O/$c.glb -cc -kn -vtf -vp 14 -vc 7; done; $PACK -i $T/trees2_raw.glb -o $O/trees2.glb -cc -kn -kv -vtf -vp 12
+# 프랑스(건물 fr, 에펠탑 fr2)와 다듬은 가로수·전나무(trees3)
+python3 fr/atlas.py $W; python3 fr/paris.py $T; python3 trees3.py $T
+for c in fr fr2; do $PACK -i $T/${c}_raw.glb -o $O/$c.glb -cc -kn -vtf -vp 14 -vc 7; done; $PACK -i $T/trees3_raw.glb -o $O/trees3.glb -cc -kn -kv -vtf -vp 12
+# 영국(국회의사당, 빅벤, 다리)
+python3 gb/atlas.py $W; python3 gb/westminster.py $T; $PACK -i $T/gb_raw.glb -o $O/gb.glb -cc -kn -vtf -vp 14 -vc 7
+# 러시아(성 바실리 대성당, 성벽과 탑, 긴 상가 건물)
+python3 ru/atlas.py $W; python3 ru/basil.py $T; $PACK -i $T/ru_raw.glb -o $O/ru.glb -cc -kn -vtf -vp 14 -vc 7; ls -la $O

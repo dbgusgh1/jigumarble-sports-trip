@@ -11,7 +11,7 @@
 - `js/flags.js`: 가짜 국기 만들기(`FAKE`), 그리기 과제(`DRAW`: 미리 그려 둘 부분, 물감. `line`이 있는 태극기는 네모와 붓 없이 직선 도구만 나온다), 채점(`grade`). `js/flagsvg.js`는 국기 원본.
 - `js/world.js`: 렌더러, 화질(`quality`), 하늘·구름(`Stage`), 재질 무늬(`PAT`, `mat`), 물, 산, 나무, 관중, 자세(`pose`, `POSE`)
 - `js/body.js`: 사람 몸. `models/` 폴더의 몸 자료(MakeHuman, CC0)에 피부, 옷, 머리카락을 입혀 뼈대에 붙인다. `human(o)`, `plant`(발을 땅에 붙이기), `reach`(손발을 목표에 갖다 대기), `clip`(동작 이어 재생). 먼 사람은 `lo: 1`. 눈 깜빡임과 표정은 `h.shut`(눈 감기 0~1), `h.fx`(힘주는 표정 0~1), 도복 흩날림은 매 장면 `h.flow(dt)`. `models/`를 빼고 올리면 게임이 열리지 않는다. 피부 그림은 학교용으로 맨몸의 세부 표현을 지운 것이니 원본으로 되돌리지 않는다
-- `js/kit.js`: 블렌더 모델 꾸러미(`models/world/`). `WANT`에 나라별 파일을 적으면 `ready(코드)`가 미리 받는다. 전용 재질(`palace`, `paving`, `dojang`, `forest`, `leaf`, `bark`), 나무(`plantTrees`), 얼굴 있는 관중(`people`), 발밑 그늘(`blobs`). **새 모델이 있는 나라: 한국(`krHQ`), 그리스(`grHQ`), 이탈리아(`itHQ`), 중국(`cnHQ`).** 모델을 못 받으면 예전 장면(`krLite`, `grLite`, `itLite`, `cnLite`)이 나온다. 건물 재질 `palace(해 쪽, 그림 이름, 거칠기, 올록볼록)`, 바닥 `paving(그늘 상자, 그늘 줄, 나라 이름, 색, 이음매 세기)`, 그림자만 드리우는 `caster()`(화질 높음에서 가벼운 모델이 그림자를 대신 드리움)
+- `js/kit.js`: 블렌더 모델 꾸러미(`models/world/`). `WANT`에 나라별 파일을 적으면 `ready(코드)`가 미리 받는다. 전용 재질(`palace`, `paving`, `dojang`, `forest`, `leaf`, `bark`), 나무(`plantTrees`), 얼굴 있는 관중(`people`), 발밑 그늘(`blobs`). **새 모델이 있는 나라: 한국(`krHQ`), 그리스(`grHQ`), 이탈리아(`itHQ`), 중국(`cnHQ`), 프랑스(`frHQ`), 영국(`gbHQ`), 러시아(`ruHQ`).** 모델을 못 받으면 예전 장면(`krLite`, `grLite`, `itLite`, `cnLite`)이 나온다. 건물 재질 `palace(해 쪽, 그림 이름, 거칠기, 올록볼록)`, 바닥 `paving(그늘 상자, 그늘 줄, 나라 이름, 색, 이음매 세기)`, 그림자만 드리우는 `caster()`(화질 높음에서 가벼운 모델이 그림자를 대신 드리움)
 - `tools/`: 모델과 그림을 만드는 파이썬. `sh tools/build.sh`로 모두 다시 만든다. 궁궐은 `tools/kr/`, 다른 나라 건물은 공용 도구 `tools/blib.py`(면 쌓기, 그늘 굽기, 내보내기)를 써서 `tools/gr/`, `tools/it/`, `tools/cn/`, 나무는 `trees.py`와 `trees2.py`(올리브 `olive0/1`, 사이프러스 `cyp0`, 우산소나무 `umb0`), 관중은 `crowd_dump.py`와 `crowd.py`, 돌바닥과 잎은 `ground.py`. 그늘과 햇빛 그림자는 꼭짓점 색(r, g, b)에 구워져 있어 해의 방향(`el: 30, az: 42`)을 바꾸면 다시 구워야 한다
 - `js/fx.js`: 손맛. 타격 순간 정지(`fx.stop`), 느린 화면(`fx.slow`), 흔들림(`fx.shake`), 시점(`look`), 발차기 궤적(`Trail`), 타격 섬광(`Burst`)
 - `js/sky.js`: 지구본(`Globe`), 여객기, 비행 장면(`Flight`)
@@ -66,7 +66,7 @@
 - 월드컵 최다 우승: 브라질 5회
 
 ## 아직 없는 것
-- 남은 10개 나라의 새 모델(한국, 그리스, 이탈리아, 중국은 끝남). 먼 산은 `places.js`의 `hillPaint`(꼭짓점 색)가 숲 재질보다 훨씬 가볍다. 새 나라를 만들 때는 속도를 예전 장면과 비교한다. 양면 재질과 `fbm`이 가장 무겁다
+- 남은 7개 나라의 새 모델(한국, 그리스, 이탈리아, 중국, 프랑스, 영국, 러시아는 끝남). 묶음 2에서 생긴 것: `Kit.palace`의 다섯째 값(비치는 그림, 에펠탑 격자), `Kit.leaf(색, 1)`과 나무의 `_s` 조각(눈), `blib.emit`의 `flat`(굽지 않기)과 `lift`(그늘 덜 어둡게), 나무 `plane0/1`, `fir0/1`, `firs0/1`(`tools/trees3.py`). 먼 산은 `places.js`의 `hillPaint`(꼭짓점 색)가 숲 재질보다 훨씬 가볍다. 새 나라를 만들 때는 속도를 예전 장면과 비교한다. 양면 재질과 `fbm`이 가장 무겁다
 - 태권도 같은 종목에서 학생끼리 1대1로 맞붙기, 친구 그림 전시장
 - 실제 학교 기기에서의 속도 확인
 - 비행 구간에 실제 항공 영상 넣기(사용자가 영상을 준비하면 추가)

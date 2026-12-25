@@ -63,8 +63,8 @@ def rotY(v, a): return Vector((v.x*math.cos(a)+v.z*math.sin(a), v.y, -v.x*math.s
 M = None
 def start():
     global M; bpy.ops.wm.read_factory_settings(use_empty=True); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from texmat import texmat; M = texmat('build')
-def emit(name, b, suns, far=9.):
-    C = bake(b, suns, far=far); me = bpy.data.meshes.new(name); Z = lambda p: (p.x, -p.z, p.y); me.from_pydata([Z(p) for p in b.v], [], b.f); uv = me.uv_layers.new(name='UVMap')
+def emit(name, b, suns, far=9., flat=None, lift=0.):   # lift: 그늘을 덜 어둡게(0~1). 흐린 날이나 눈 오는 장면에 씁니다   # flat=(그늘, 햇빛): 굽지 않고 같은 값을 줍니다(비치는 격자처럼 굽기가 맞지 않는 것)
+    C = [(flat[0]*(.8+.2*min(1, max(0, n.y+.6))), flat[1], flat[1]) for n in b.n] if flat else [(lift+(1-lift)*c[0], *c[1:]) for c in bake(b, suns, far=far)]; me = bpy.data.meshes.new(name); Z = lambda p: (p.x, -p.z, p.y); me.from_pydata([Z(p) for p in b.v], [], b.f); uv = me.uv_layers.new(name='UVMap')
     for l in me.loops: t = b.t[l.vertex_index]; uv.data[l.index].uv = (t[0], 1-t[1])
     ca = me.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
     for i, c in enumerate(C): ca.data[i].color = (c[0], c[1], c[2] if len(c) > 2 else 1, 1)
