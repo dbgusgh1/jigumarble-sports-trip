@@ -12,4 +12,7 @@ for c in fr fr2; do $PACK -i $T/${c}_raw.glb -o $O/$c.glb -cc -kn -vtf -vp 14 -v
 # 영국(국회의사당, 빅벤, 다리)
 python3 gb/atlas.py $W; python3 gb/westminster.py $T; $PACK -i $T/gb_raw.glb -o $O/gb.glb -cc -kn -vtf -vp 14 -vc 7
 # 러시아(성 바실리 대성당, 성벽과 탑, 긴 상가 건물)
-python3 ru/atlas.py $W; python3 ru/basil.py $T; $PACK -i $T/ru_raw.glb -o $O/ru.glb -cc -kn -vtf -vp 14 -vc 7; ls -la $O
+python3 ru/atlas.py $W; python3 ru/basil.py $T; $PACK -i $T/ru_raw.glb -o $O/ru.glb -cc -kn -vtf -vp 14 -vc 7
+# 독일(노이슈반슈타인성, 오두막), 헝가리(국회의사당, 세체니 다리, 강변 축대), 인도네시아(보로부두르, 종 모양 탑)와 열대 나무(trees4)
+python3 de/atlas.py $W; python3 hu/atlas.py $W; python3 id/atlas.py $W; python3 de/castle.py $T; python3 hu/parliament.py $T; python3 id/borobudur.py $T; python3 trees4.py $T
+for c in de hu id; do $PACK -i $T/${c}_raw.glb -o $O/$c.glb -cc -kn -vtf -vp 14 -vc 7; done; $PACK -i $T/trees4_raw.glb -o $O/trees4.glb -cc -kn -kv -vtf -vp 12; ls -la $O
