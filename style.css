@@ -258,3 +258,13 @@ h1,h2,.logo{font-family:"Black Han Sans","IBM Plex Sans KR","Malgun Gothic",sans
 @media(max-height:470px){.inplay #tools{flex-wrap:nowrap}.inplay #tools:has(#back:not([hidden])) #snd{display:none}}
 @media(max-width:1000px) and (min-height:471px){#title{padding-bottom:76px}}
 @media(max-height:470px){body:has(#title:not([hidden])) #tools{top:10px;bottom:auto}}
+
+/* ── 전체 화면 버튼: 첫 화면과 지도에서는 글자도, 나머지 화면에서는 그림만 ── */
+#full{display:inline-flex;align-items:center;gap:6px}#full[hidden]{display:none}#full .out,.isfull #full .in{display:none}.isfull #full .out{display:inline}
+body:not(.inmap) #full span{display:none}body:not(.inmap) #tools #full{padding-left:10px;padding-right:10px}
+/* 웹페이지 전체 화면을 못 쓰는 기기(아이폰 등)는 첫 화면과 지도에서만 방법을 알려 줍니다 */
+.nofull:not(.inmap) #full{display:none}
+@media(max-width:400px){#tools #full span{display:none}}
+@media(max-height:470px) and (max-width:760px){.inplay #tools #snd{display:none}}
+@media(max-height:470px) and (max-width:760px){body:not(.inmap) #tools #gfx{display:none}.inplay #tools{left:6px;gap:4px}.inplay #tools .soft,.inplay #tools #full{padding:4px 7px;font-size:12px}}
+@media(max-width:400px){.inplay #tools:has(#back:not([hidden])) #gfx{display:none}}
