@@ -268,3 +268,5 @@ body:not(.inmap) #full span{display:none}body:not(.inmap) #tools #full{padding-l
 @media(max-height:470px) and (max-width:760px){.inplay #tools #snd{display:none}}
 @media(max-height:470px) and (max-width:760px){body:not(.inmap) #tools #gfx{display:none}.inplay #tools{left:6px;gap:4px}.inplay #tools .soft,.inplay #tools #full{padding:4px 7px;font-size:12px}}
 @media(max-width:400px){.inplay #tools:has(#back:not([hidden])) #gfx{display:none}}
+/* 테니스 서브 막대: 선수를 가리지 않게 점수판 아래에 */
+#meter.up{top:92px;bottom:auto}@media(max-width:640px){#meter.up{top:132px;bottom:auto}}@media(max-height:470px){#meter.up{top:72px;bottom:auto}}
